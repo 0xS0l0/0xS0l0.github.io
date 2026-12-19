@@ -285,16 +285,6 @@ function notifyIncoming(message) {
 
     if (!currentUser || message.sender === currentUser.name) return;
 
-    const pattern = [150, 80, 150];
-
-    // Vibrate (Android browsers; iOS does not support this).
-
-    if (navigator.vibrate) {
-
-        navigator.vibrate(pattern);
-
-    }
-
     // Only show a system notification when the app is in the background.
 
     if (!document.hidden) return;
@@ -309,8 +299,7 @@ function notifyIncoming(message) {
     const options = {
         body: message.content.slice(0, 120),
         tag: "galaxy-message",
-        renotify: true,
-        vibrate: pattern
+        renotify: true
     };
 
     if (swRegistration) {
