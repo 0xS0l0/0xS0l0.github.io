@@ -1,4 +1,3 @@
-
 /* =====================================
    PRIVATE GALAXY CHAT
    COMPLETE JAVASCRIPT
@@ -30,6 +29,8 @@ const participants = {
 
 let currentUser = null;
 let chatChannel = null;
+let isSending = false;
+let swRegistration = null;
 
 const renderedMessageIds = new Set();
 
@@ -53,6 +54,9 @@ const messageInput = document.getElementById("messageInput");
 const sendButton = document.getElementById("sendButton");
 
 const themeButton = document.getElementById("themeButton");
+const themeColorMeta = document.getElementById("themeColorMeta");
+
+const notifyButton = document.getElementById("notifyButton");
 
 const emojiButton = document.getElementById("emojiButton");
 const emojiPicker = document.getElementById("emojiPicker");
@@ -80,38 +84,47 @@ function showChat() {
 
 
 /* =====================================
-   5. GALAXY THEME
+   5. THEMES: MOON & VENUS
 ===================================== */
+
+const THEME_COLORS = {
+    moon: "#090b20",
+    venus: "#1a0b22"
+};
 
 function applyTheme(theme) {
 
-    const light = theme === "light";
+    if (theme !== "venus") theme = "moon";
 
-    document.body.classList.toggle("light-mode", light);
+    document.body.dataset.theme = theme;
 
-    themeButton.textContent = light ? "🌙" : "☀️";
+    // Button shows the theme you will switch TO.
+
+    themeButton.textContent =
+        theme === "moon" ? "♀️" : "🌙";
 
     themeButton.setAttribute(
         "aria-label",
-        light ? "Switch to dark mode" : "Switch to light mode"
+        theme === "moon" ? "Switch to Venus theme" : "Switch to Moon theme"
     );
+
+    themeColorMeta.setAttribute("content", THEME_COLORS[theme]);
 
     localStorage.setItem("chat-theme", theme);
 
 }
 
-const savedTheme = localStorage.getItem("chat-theme") || "dark";
+// Old saved values ("dark"/"light") fall back to Moon.
 
-applyTheme(savedTheme);
+const savedTheme = localStorage.getItem("chat-theme");
+
+applyTheme(savedTheme === "venus" ? "venus" : "moon");
 
 themeButton.addEventListener("click", () => {
 
-    const newTheme =
-        document.body.classList.contains("light-mode")
-            ? "dark"
-            : "light";
-
-    applyTheme(newTheme);
+    applyTheme(
+        document.body.dataset.theme === "moon" ? "venus" : "moon"
+    );
 
 });
 
@@ -127,6 +140,10 @@ emojiButton.addEventListener("click", () => {
 });
 
 emojiPicker.querySelectorAll("button").forEach(button => {
+
+    // Keep focus in the input so the keyboard stays open.
+
+    button.addEventListener("mousedown", e => e.preventDefault());
 
     button.addEventListener("click", () => {
 
@@ -185,7 +202,136 @@ function formatTime(date) {
 
 
 /* =====================================
-   8. DISPLAY MESSAGES
+   8. NOTIFICATIONS + VIBRATION
+===================================== */
+
+async function registerServiceWorker() {
+
+    if (!("serviceWorker" in navigator)) return;
+
+    try {
+
+        swRegistration = await navigator.serviceWorker.register("sw.js");
+
+    } catch (error) {
+
+        console.error("Service worker error:", error);
+
+    }
+
+}
+
+function updateNotifyButton() {
+
+    if (!("Notification" in window)) {
+
+        notifyButton.classList.add("hidden");
+
+        return;
+
+    }
+
+    const granted = Notification.permission === "granted";
+
+    notifyButton.textContent = granted ? "🔔" : "🔕";
+
+    notifyButton.title = granted
+        ? "Notifications on"
+        : "Enable notifications";
+
+}
+
+async function requestNotificationPermission() {
+
+    if (!("Notification" in window)) return;
+
+    if (Notification.permission === "default") {
+
+        try {
+
+            await Notification.requestPermission();
+
+        } catch (error) {
+
+            console.error("Notification permission error:", error);
+
+        }
+
+    }
+
+    updateNotifyButton();
+
+}
+
+notifyButton.addEventListener("click", () => {
+
+    if (Notification.permission === "denied") {
+
+        alert(
+            "Notifications are blocked. Enable them in your browser's site settings."
+        );
+
+        return;
+
+    }
+
+    requestNotificationPermission();
+
+});
+
+function notifyIncoming(message) {
+
+    // Never notify for your own messages.
+
+    if (!currentUser || message.sender === currentUser.name) return;
+
+    const pattern = [150, 80, 150];
+
+    // Vibrate (Android browsers; iOS does not support this).
+
+    if (navigator.vibrate) {
+
+        navigator.vibrate(pattern);
+
+    }
+
+    // Only show a system notification when the app is in the background.
+
+    if (!document.hidden) return;
+
+    if (
+        !("Notification" in window) ||
+        Notification.permission !== "granted"
+    ) return;
+
+    const title = `🌙 New message from ${message.sender}`;
+
+    const options = {
+        body: message.content.slice(0, 120),
+        tag: "galaxy-message",
+        renotify: true,
+        vibrate: pattern
+    };
+
+    if (swRegistration) {
+
+        swRegistration.showNotification(title, options);
+
+    } else {
+
+        new Notification(title, options);
+
+    }
+
+}
+
+registerServiceWorker();
+
+updateNotifyButton();
+
+
+/* =====================================
+   9. DISPLAY MESSAGES
 ===================================== */
 
 function addMessage(message) {
@@ -248,7 +394,7 @@ function addMessage(message) {
 
 
 /* =====================================
-   9. LOAD MESSAGE HISTORY
+   10. LOAD MESSAGE HISTORY
 ===================================== */
 
 async function loadMessages() {
@@ -302,7 +448,7 @@ async function loadMessages() {
 
 
 /* =====================================
-   10. REAL-TIME MESSAGING
+   11. REAL-TIME MESSAGING
 ===================================== */
 
 function subscribeToMessages() {
@@ -330,9 +476,15 @@ function subscribeToMessages() {
 
             (payload) => {
 
-                if (currentUser) {
+                if (!currentUser) return;
 
-                    addMessage(payload.new);
+                const isNew = !renderedMessageIds.has(payload.new.id);
+
+                addMessage(payload.new);
+
+                if (isNew) {
+
+                    notifyIncoming(payload.new);
 
                 }
 
@@ -357,7 +509,7 @@ function subscribeToMessages() {
 
 
 /* =====================================
-   11. START CHAT
+   12. START CHAT
 ===================================== */
 
 async function startChat(user) {
@@ -386,6 +538,8 @@ async function startChat(user) {
 
     showChat();
 
+    updateNotifyButton();
+
     await loadMessages();
 
     if (!currentUser) return;
@@ -396,7 +550,7 @@ async function startChat(user) {
 
 
 /* =====================================
-   12. LOGIN
+   13. LOGIN
 ===================================== */
 
 loginForm.addEventListener("submit", async (event) => {
@@ -412,6 +566,10 @@ loginForm.addEventListener("submit", async (event) => {
     loginButton.textContent = "Entering Galaxy...";
 
     loginError.textContent = "";
+
+    // Ask for notification permission during the tap (browsers require a gesture).
+
+    requestNotificationPermission();
 
     try {
 
@@ -455,20 +613,51 @@ loginForm.addEventListener("submit", async (event) => {
 
 
 /* =====================================
-   13. SEND MESSAGE
+   14. SEND MESSAGE
 ===================================== */
+
+// Tapping Send must not steal focus from the input,
+// otherwise the mobile keyboard closes and reopens.
+
+sendButton.addEventListener("mousedown", e => e.preventDefault());
+
+sendButton.addEventListener("pointerdown", e => e.preventDefault());
+
+// Enter sends the message.
+
+messageInput.addEventListener("keydown", (event) => {
+
+    if (
+        event.key === "Enter" &&
+        !event.shiftKey &&
+        !event.isComposing
+    ) {
+
+        event.preventDefault();
+
+        messageForm.requestSubmit();
+
+    }
+
+});
 
 messageForm.addEventListener("submit", async (event) => {
 
     event.preventDefault();
 
-    if (!currentUser) return;
+    if (!currentUser || isSending) return;
 
     const content = messageInput.value.trim();
 
     if (!content || content.length > 5000) return;
 
-    sendButton.disabled = true;
+    isSending = true;
+
+    // Clear and refocus immediately (inside the tap) so the keyboard stays up.
+
+    messageInput.value = "";
+
+    messageInput.focus({ preventScroll: true });
 
     try {
 
@@ -488,27 +677,27 @@ messageForm.addEventListener("submit", async (event) => {
 
             console.error("Sending error:", error);
 
+            // Restore the text so nothing is lost.
+
+            if (!messageInput.value) messageInput.value = content;
+
             alert(
                 "Message could not be sent. Please try again."
             );
 
-            return;
-
         }
-
-        messageInput.value = "";
-
-        messageInput.focus();
 
     } catch (error) {
 
         console.error(error);
 
+        if (!messageInput.value) messageInput.value = content;
+
         alert("Something went wrong while sending.");
 
     } finally {
 
-        sendButton.disabled = false;
+        isSending = false;
 
     }
 
@@ -516,7 +705,7 @@ messageForm.addEventListener("submit", async (event) => {
 
 
 /* =====================================
-   14. LOGOUT
+   15. LOGOUT
 ===================================== */
 
 document.getElementById("logoutButton")
@@ -553,7 +742,7 @@ document.getElementById("logoutButton")
 
 
 /* =====================================
-   15. RESTORE LOGIN SESSION
+   16. RESTORE LOGIN SESSION
 ===================================== */
 
 async function initialize() {
@@ -579,4 +768,3 @@ async function initialize() {
 }
 
 initialize();
-

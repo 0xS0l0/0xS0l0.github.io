@@ -1,12 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="theme-color" content="#080817">
-    <meta name="description" content="A private galaxy-themed chat for two people.">
+    <meta name="theme-color" content="#090b20" id="themeColorMeta">
+    <meta name="description" content="A private Moon & Venus chat for two people.">
 
     <title>Private Galaxy Chat</title>
 
@@ -16,6 +15,13 @@
 </head>
 
 <body>
+
+    <!-- MOON & VENUS SKY -->
+
+    <div class="sky" aria-hidden="true">
+        <div class="orb orb-moon"></div>
+        <div class="orb orb-venus"></div>
+    </div>
 
     <!-- LOGIN PAGE -->
 
@@ -28,7 +34,7 @@
             <h1>Private Galaxy</h1>
 
             <p class="login-subtitle">
-                Your own little universe.
+                Moon &amp; Venus, your own little universe.
             </p>
 
             <form id="loginForm">
@@ -77,11 +83,11 @@
 
             <div class="header-user">
 
-                <div class="avatar">🌌</div>
+                <div class="avatar">🌙</div>
 
                 <div>
-                    <h2>Our Universe</h2>
-                    <span>Private conversation</span>
+                    <h2>Moon &amp; Venus</h2>
+                    <span>Our little universe ✨</span>
                 </div>
 
             </div>
@@ -89,12 +95,20 @@
             <div class="header-actions">
 
                 <button
-                    id="themeButton"
+                    id="notifyButton"
                     class="icon-button"
                     type="button"
-                    aria-label="Toggle theme"
-                    title="Toggle theme"
-                >☀️</button>
+                    aria-label="Enable notifications"
+                    title="Enable notifications"
+                >🔕</button>
+
+                <button
+                    id="themeButton"
+                    class="icon-button theme-button"
+                    type="button"
+                    aria-label="Switch theme"
+                    title="Switch theme"
+                >♀️</button>
 
                 <button
                     id="logoutButton"
@@ -170,9 +184,10 @@
                 <input
                     type="text"
                     id="messageInput"
-                    placeholder="Send a message into the universe..."
+                    placeholder="Send a message to the stars..."
                     maxlength="5000"
                     autocomplete="off"
+                    enterkeyhint="send"
                     required
                 >
 
@@ -195,4 +210,3 @@
 
 </body>
 </html>
-

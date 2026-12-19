@@ -1,7 +1,6 @@
-
 /* =====================================
    PRIVATE GALAXY CHAT
-   COMPLETE STYLESHEET
+   MOON & VENUS THEMES
 ===================================== */
 
 * {
@@ -10,20 +9,75 @@
     box-sizing: border-box;
 }
 
+/* ---------- MOON (midnight blue + lunar silver) ---------- */
+
 :root {
-    --background: #080817;
-    --surface: rgba(17, 17, 43, 0.96);
-    --surface-secondary: #1c1b3a;
+    --background: #090b20;
+    --bg-end: #151a3c;
+    --surface: rgba(19, 22, 49, 0.97);
+    --surface-glass: rgba(19, 22, 49, 0.78);
+    --surface-secondary: #242746;
     --text: #f5f3ff;
-    --muted: #aaa2c7;
-    --border: #514477;
-    --purple: #854cff;
-    --blue: #3678ed;
-    --bubble-other: #252344;
+    --muted: #b0b7d0;
+    --border: #565b87;
+    --bubble-other: #252a4d;
+    --input-bg: #1b1f3d;
+    --input-text: #f5f3ff;
+    --hover: #343a66;
+    --scroll: #565b87;
+
+    --accent-1: #6579d9;
+    --accent-2: #4655a9;
+    --avatar-1: #8c9eff;
+    --avatar-2: #5368bd;
+    --focus: #a5b4fc;
+    --glow: rgba(140, 158, 255, 0.28);
+    --card-border: rgba(165, 180, 252, 0.35);
+
+    --nebula-1: #8799ff33;
+    --nebula-2: #394b9b44;
+
+    --star: #ffffff;
+    --star-accent: #b8c6ff;
+    --star-opacity: 1;
+}
+
+/* ---------- VENUS (rose pink + violet) ---------- */
+
+body[data-theme="venus"] {
+    --background: #1a0b22;
+    --bg-end: #3c1744;
+    --surface: rgba(45, 20, 52, 0.97);
+    --surface-glass: rgba(45, 20, 52, 0.78);
+    --surface-secondary: #512d55;
+    --text: #fff0f7;
+    --muted: #dfb6d0;
+    --border: #a45c91;
+    --bubble-other: #512d55;
+    --input-bg: #3a1b42;
+    --input-text: #fff0f7;
+    --hover: #6b3a70;
+    --scroll: #a45c91;
+
+    --accent-1: #e75ca8;
+    --accent-2: #9852d9;
+    --avatar-1: #ff78b7;
+    --avatar-2: #a34de0;
+    --focus: #ff9ecb;
+    --glow: rgba(255, 120, 183, 0.32);
+    --card-border: rgba(255, 158, 203, 0.35);
+
+    --nebula-1: #ff76ba55;
+    --nebula-2: #a74cbd55;
+
+    --star: #ffffff;
+    --star-accent: #ff9ecb;
+    --star-opacity: 1;
 }
 
 body {
     min-height: 100vh;
+    min-height: 100dvh;
     font-family: Inter, "Segoe UI", Arial, sans-serif;
     background: var(--background);
     color: var(--text);
@@ -39,13 +93,14 @@ body::before {
     inset: 0;
     z-index: -1;
     pointer-events: none;
+    opacity: var(--star-opacity);
 
     background-image:
-        radial-gradient(2px 2px at 20% 30%, #ffffff 70%, transparent),
-        radial-gradient(1px 1px at 70% 20%, #ffffff 70%, transparent),
-        radial-gradient(2px 2px at 80% 70%, #a98aff 70%, transparent),
-        radial-gradient(1px 1px at 40% 80%, #ffffff 70%, transparent),
-        radial-gradient(1px 1px at 90% 40%, #ffffff 70%, transparent);
+        radial-gradient(2px 2px at 20% 30%, var(--star) 70%, transparent),
+        radial-gradient(1px 1px at 70% 20%, var(--star) 70%, transparent),
+        radial-gradient(2px 2px at 80% 70%, var(--star-accent) 70%, transparent),
+        radial-gradient(1px 1px at 40% 80%, var(--star) 70%, transparent),
+        radial-gradient(1px 1px at 90% 40%, var(--star) 70%, transparent);
 
     background-size: 250px 250px;
 
@@ -60,9 +115,9 @@ body::after {
     pointer-events: none;
 
     background:
-        radial-gradient(circle at 15% 20%, #44208055, transparent 35%),
-        radial-gradient(circle at 85% 80%, #174b8a55, transparent 40%),
-        linear-gradient(135deg, #080817, #100d2c);
+        radial-gradient(circle at 15% 20%, var(--nebula-1), transparent 35%),
+        radial-gradient(circle at 85% 80%, var(--nebula-2), transparent 40%),
+        linear-gradient(135deg, var(--background), var(--bg-end));
 }
 
 @keyframes stars {
@@ -85,10 +140,12 @@ body::after {
 
 .login-container {
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 20px;
+    overflow-y: auto;
 }
 
 .login-card {
@@ -98,12 +155,12 @@ body::after {
 
     background: var(--surface);
 
-    border: 1px solid #7656b966;
+    border: 1px solid var(--card-border);
     border-radius: 20px;
 
     box-shadow:
-        0 0 35px #7545ff22,
-        0 20px 60px #00000055;
+        0 0 35px var(--glow),
+        0 20px 60px #00000033;
 
     backdrop-filter: blur(15px);
 }
@@ -119,13 +176,9 @@ body::after {
 
     font-size: 32px;
 
-    background: linear-gradient(
-        135deg,
-        #7545ff,
-        #2688ff
-    );
+    background: linear-gradient(135deg, var(--avatar-1), var(--avatar-2));
 
-    box-shadow: 0 0 25px #7545ff66;
+    box-shadow: 0 0 25px var(--glow);
 
     margin-bottom: 25px;
 }
@@ -153,20 +206,20 @@ select {
     width: 100%;
     padding: 14px;
 
-    background: #17172f;
-    color: white;
+    background: var(--input-bg);
+    color: var(--input-text);
 
     border: 1px solid var(--border);
     border-radius: 10px;
 
-    font-size: 14px;
+    font-size: 16px; /* 16px stops iOS zooming into the input */
     outline: none;
 }
 
 input:focus,
 select:focus {
-    border-color: #986dff;
-    box-shadow: 0 0 10px #7545ff33;
+    border-color: var(--focus);
+    box-shadow: 0 0 10px var(--glow);
 }
 
 #loginButton {
@@ -182,11 +235,7 @@ select:focus {
     font-weight: 700;
     font-size: 14px;
 
-    background: linear-gradient(
-        135deg,
-        #7545ff,
-        #3268e8
-    );
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
 
     cursor: pointer;
 
@@ -194,7 +243,7 @@ select:focus {
 }
 
 #loginButton:hover {
-    filter: brightness(1.2);
+    filter: brightness(1.1);
 }
 
 #loginButton:disabled {
@@ -210,7 +259,7 @@ select:focus {
 }
 
 .error {
-    color: #ff6b83;
+    color: #ff4d6d;
     font-size: 13px;
     margin-top: 14px;
 }
@@ -233,14 +282,14 @@ select:focus {
 
     overflow: hidden;
 
-    background: var(--surface);
+    background: var(--surface-glass);
 
-    border: 1px solid #7656b966;
+    border: 1px solid var(--card-border);
     border-radius: 18px;
 
     box-shadow:
-        0 0 40px #7545ff22,
-        0 20px 60px #00000055;
+        0 0 40px var(--glow),
+        0 20px 60px #00000033;
 
     backdrop-filter: blur(15px);
 }
@@ -274,13 +323,9 @@ select:focus {
 
     font-size: 22px;
 
-    background: linear-gradient(
-        135deg,
-        #7545ff,
-        #2688ff
-    );
+    background: linear-gradient(135deg, var(--avatar-1), var(--avatar-2));
 
-    box-shadow: 0 0 18px #7545ff66;
+    box-shadow: 0 0 18px var(--glow);
 }
 
 .header-user h2 {
@@ -313,7 +358,13 @@ select:focus {
 }
 
 .icon-button {
-    font-size: 18px;
+    font-size: 16px;
+}
+
+.theme-button {
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 .logout-button {
@@ -323,7 +374,7 @@ select:focus {
 
 .icon-button:hover,
 .logout-button:hover {
-    background: #40316b;
+    background: var(--hover);
 }
 
 /* =====================================
@@ -340,7 +391,6 @@ select:focus {
     gap: 15px;
 
     padding: 25px;
-    scroll-behavior: smooth;
 }
 
 .messages::-webkit-scrollbar {
@@ -348,7 +398,7 @@ select:focus {
 }
 
 .messages::-webkit-scrollbar-thumb {
-    background: #66508e;
+    background: var(--scroll);
     border-radius: 10px;
 }
 
@@ -402,15 +452,11 @@ select:focus {
 
     color: white;
 
-    background: linear-gradient(
-        135deg,
-        #854cff,
-        #365eea
-    );
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
 
     border-bottom-right-radius: 3px;
 
-    box-shadow: 0 0 15px #7545ff22;
+    box-shadow: 0 0 15px var(--glow);
 }
 
 .message.theirs {
@@ -420,7 +466,7 @@ select:focus {
 
     background: var(--bubble-other);
 
-    border: 1px solid #62518c55;
+    border: 1px solid var(--border);
 
     border-bottom-left-radius: 3px;
 }
@@ -494,22 +540,13 @@ select:focus {
     color: white;
     font-weight: 700;
 
-    background: linear-gradient(
-        135deg,
-        #7545ff,
-        #3268e8
-    );
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
 
     cursor: pointer;
 }
 
 .send-button:hover {
-    filter: brightness(1.2);
-}
-
-.send-button:disabled {
-    opacity: 0.5;
-    cursor: wait;
+    filter: brightness(1.1);
 }
 
 /* =====================================
@@ -529,12 +566,12 @@ select:focus {
 
     padding: 12px;
 
-    background: #17172f;
+    background: var(--input-bg);
 
     border: 1px solid var(--border);
     border-radius: 13px;
 
-    box-shadow: 0 10px 30px #00000066;
+    box-shadow: 0 10px 30px #00000044;
 
     z-index: 10;
 }
@@ -553,55 +590,113 @@ select:focus {
 }
 
 .emoji-picker button:hover {
-    background: #42326e;
+    background: var(--hover);
 }
 
 /* =====================================
-   LIGHT MODE
+   MOON & VENUS SKY
 ===================================== */
 
-body.light-mode {
-    --background: #f0effb;
-    --surface: rgba(255, 255, 255, 0.97);
-    --surface-secondary: #eeeafa;
-    --text: #202039;
-    --muted: #77758b;
-    --border: #ded7f5;
-    --bubble-other: #eeeafa;
-
-    background: #f0effb;
+.sky {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
 }
 
-body.light-mode::before {
-    opacity: 0.15;
+.orb {
+    position: absolute;
+    border-radius: 50%;
+    transition: width 0.8s ease, height 0.8s ease, top 0.8s ease,
+                right 0.8s ease, bottom 0.8s ease, left 0.8s ease,
+                opacity 0.8s ease;
+    animation: orbFloat 9s ease-in-out infinite alternate;
 }
 
-body.light-mode::after {
+.orb::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+}
+
+@keyframes orbFloat {
+    from { transform: translateY(0); }
+    to   { transform: translateY(-14px); }
+}
+
+/* Moon: silver with craters */
+
+.orb-moon {
+    background: radial-gradient(circle at 35% 30%,
+        #ffffff 0%, #e8ecff 30%, #b9c2e6 65%, #8a93bd 100%);
+    box-shadow:
+        0 0 70px rgba(200, 212, 255, 0.4),
+        inset -16px -12px 34px rgba(60, 70, 120, 0.5);
+}
+
+.orb-moon::before {
     background:
-        radial-gradient(circle at 15% 20%, #d8c8ff88, transparent 35%),
-        radial-gradient(circle at 85% 80%, #c2ddff88, transparent 40%),
-        #f0effb;
+        radial-gradient(circle at 30% 36%, rgba(90, 100, 150, 0.35) 0 9%, transparent 10%),
+        radial-gradient(circle at 62% 55%, rgba(90, 100, 150, 0.3) 0 13%, transparent 14%),
+        radial-gradient(circle at 44% 76%, rgba(90, 100, 150, 0.3) 0 6%, transparent 7%),
+        radial-gradient(circle at 72% 24%, rgba(90, 100, 150, 0.28) 0 5%, transparent 6%);
 }
 
-body.light-mode input,
-body.light-mode select {
-    background: white;
-    color: #202039;
+/* Venus: glowing rose-gold with cloud bands */
+
+.orb-venus {
+    background: radial-gradient(circle at 35% 30%,
+        #fff4d6 0%, #ffc98a 30%, #ff8fbf 65%, #a34de0 100%);
+    box-shadow:
+        0 0 70px rgba(255, 120, 183, 0.5),
+        inset -16px -12px 34px rgba(120, 30, 130, 0.5);
 }
 
-body.light-mode .message.theirs {
-    color: #202039;
+.orb-venus::before {
+    background: repeating-linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.2) 0 6px,
+        transparent 6px 17px
+    );
 }
 
-body.light-mode .icon-button,
-body.light-mode .logout-button,
-body.light-mode .emoji-button {
-    color: #202039;
-    background: #eeeafa;
+/* Moon theme: big Moon top-right, small Venus bottom-left */
+
+.orb-moon {
+    top: 7%;
+    right: 7%;
+    width: clamp(110px, 16vw, 190px);
+    height: clamp(110px, 16vw, 190px);
 }
 
-body.light-mode .emoji-picker {
-    background: white;
+.orb-venus {
+    bottom: 11%;
+    left: 6%;
+    width: clamp(38px, 6vw, 68px);
+    height: clamp(38px, 6vw, 68px);
+    animation-delay: -4s;
+}
+
+/* Venus theme: big Venus top-right, small Moon bottom-left */
+
+body[data-theme="venus"] .orb-venus {
+    top: 7%;
+    right: 7%;
+    bottom: auto;
+    left: auto;
+    width: clamp(110px, 16vw, 190px);
+    height: clamp(110px, 16vw, 190px);
+}
+
+body[data-theme="venus"] .orb-moon {
+    top: auto;
+    right: auto;
+    bottom: 11%;
+    left: 6%;
+    width: clamp(38px, 6vw, 68px);
+    height: clamp(38px, 6vw, 68px);
 }
 
 /* =====================================
@@ -616,6 +711,7 @@ body.light-mode .emoji-picker {
 
     .chat-container {
         width: 100%;
+        height: 100vh;
         height: 100dvh;
         min-height: 0;
 
@@ -646,8 +742,22 @@ body.light-mode .emoji-picker {
         gap: 6px;
     }
 
+    .icon-button {
+        padding: 9px 10px;
+    }
+
+    .theme-button {
+        font-size: 12px;
+    }
+
     .messages {
         padding: 15px;
+        min-height: 0;
+    }
+
+    .composer-container {
+        flex-shrink: 0;
+        padding-bottom: env(safe-area-inset-bottom);
     }
 
     .message {
@@ -661,7 +771,6 @@ body.light-mode .emoji-picker {
 
     .message-form input {
         padding: 12px 9px;
-        font-size: 13px;
     }
 
     .emoji-button {
@@ -692,4 +801,3 @@ body.light-mode .emoji-picker {
         padding: 11px 8px;
     }
 }
-
