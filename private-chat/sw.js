@@ -1,6 +1,6 @@
 /* Private Galaxy Chat - service worker (app shell cache + notifications) */
 
-const CACHE = "galaxy-shell-v1";   // bump this number when you change app files
+const CACHE = "galaxy-shell-v2";   // bump this number when you change app files
 
 const SHELL = [
     "./",
@@ -15,7 +15,7 @@ const SHELL = [
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches.open(CACHE)
-            .then((cache) => cache.addAll(SHELL))
+            .then((cache) => Promise.allSettled(SHELL.map((f) => cache.add(f))))
             .then(() => self.skipWaiting())
     );
 });
