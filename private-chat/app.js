@@ -29,6 +29,11 @@ let chatChannel = null;
 let isSending = false;
 let swRegistration = null;
 let hasSubscribedBefore = false;
+let replyingTo = null;
+let markReadTimer = null;
+
+const messagesById = new Map();
+const messageEls = new Map();
 
 const renderedMessageIds = new Set();
 
@@ -58,6 +63,11 @@ const notifyButton = document.getElementById("notifyButton");
 
 const emojiButton = document.getElementById("emojiButton");
 const emojiPicker = document.getElementById("emojiPicker");
+
+const replyBar = document.getElementById("replyBar");
+const replyBarSender = document.getElementById("replyBarSender");
+const replyBarSnippet = document.getElementById("replyBarSnippet");
+const replyCancel = document.getElementById("replyCancel");
 
 
 /* =====================================
@@ -391,6 +401,147 @@ registerServiceWorker();
 updateNotifyButton();
 
 
+/* ---------- Read receipts (ticks) ---------- */
+
+function setTicks(ticksElement, readAt) {
+
+    ticksElement.textContent = readAt ? "✓✓" : "✓";
+
+    ticksElement.classList.toggle("read", Boolean(readAt));
+
+    ticksElement.title = readAt ? `Read ${formatTime(readAt)}` : "Sent";
+
+    ticksElement.setAttribute("aria-label", readAt ? "Read" : "Sent");
+
+}
+
+// Called when a message we already show changed (for example it was read).
+
+function applyReceipt(message) {
+
+    const stored = messagesById.get(message.id);
+
+    if (stored) stored.read_at = message.read_at;
+
+    const entry = messageEls.get(message.id);
+
+    if (entry && entry.ticks) setTicks(entry.ticks, message.read_at);
+
+}
+
+// Tell the server that everything from the other person was seen.
+
+function markRead() {
+
+    if (!currentUser || document.hidden) return;
+
+    let hasUnread = false;
+
+    for (const m of messagesById.values()) {
+
+        if (m.sender !== currentUser.name && !m.read_at) {
+
+            hasUnread = true;
+
+            break;
+
+        }
+
+    }
+
+    if (!hasUnread) return;
+
+    clearTimeout(markReadTimer);
+
+    markReadTimer = setTimeout(async () => {
+
+        if (!currentUser || document.hidden) return;
+
+        const { error } = await client.rpc("mark_messages_read");
+
+        if (error) {
+
+            console.error("Read receipt error:", error);
+
+            return;
+
+        }
+
+        const now = new Date().toISOString();
+
+        messagesById.forEach(m => {
+
+            if (m.sender !== currentUser.name && !m.read_at) m.read_at = now;
+
+        });
+
+    }, 300);
+
+}
+
+window.addEventListener("focus", markRead);
+
+
+/* ---------- Replying to a message ---------- */
+
+function setReply(message, focusInput = true) {
+
+    replyingTo = {
+        id: message.id,
+        sender: message.sender,
+        content: message.content
+    };
+
+    replyBarSender.textContent =
+        message.sender === currentUser.name ? "You" : message.sender;
+
+    replyBarSnippet.textContent = message.content.slice(0, 100);
+
+    replyBar.classList.remove("hidden");
+
+    if (focusInput) messageInput.focus();
+
+}
+
+function cancelReply() {
+
+    replyingTo = null;
+
+    replyBar.classList.add("hidden");
+
+}
+
+replyCancel.addEventListener("mousedown", e => e.preventDefault());
+
+replyCancel.addEventListener("click", () => {
+
+    cancelReply();
+
+    messageInput.focus();
+
+});
+
+messageInput.addEventListener("keydown", (event) => {
+
+    if (event.key === "Escape" && replyingTo) cancelReply();
+
+});
+
+function jumpToMessage(id) {
+
+    const entry = messageEls.get(id);
+
+    if (!entry) return;
+
+    entry.el.scrollIntoView({ block: "center", behavior: "smooth" });
+
+    entry.el.classList.add("flash");
+
+    setTimeout(() => entry.el.classList.remove("flash"), 1300);
+
+}
+
+
 /* =====================================
    9. DISPLAY MESSAGES
 ===================================== */
@@ -409,6 +560,8 @@ function addMessage(message) {
 
     renderedMessageIds.add(message.id);
 
+    messagesById.set(message.id, message);
+
     const welcome = messagesBox.querySelector(".welcome-message");
 
     if (welcome) {
@@ -421,11 +574,77 @@ function addMessage(message) {
 
     messageElement.className = `message ${isMine ? "mine" : "theirs"}`;
 
+    // Header: sender name + reply button.
+
+    const head = document.createElement("div");
+
+    head.className = "message-head";
+
     const sender = document.createElement("div");
 
     sender.className = "sender";
 
     sender.textContent = message.sender;
+
+    const replyButton = document.createElement("button");
+
+    replyButton.type = "button";
+
+    replyButton.className = "reply-button";
+
+    replyButton.textContent = "↩";
+
+    replyButton.title = "Reply";
+
+    replyButton.setAttribute("aria-label", "Reply to this message");
+
+    replyButton.addEventListener("mousedown", e => e.preventDefault());
+
+    replyButton.addEventListener("click", () => setReply(message));
+
+    head.append(sender, replyButton);
+
+    messageElement.append(head);
+
+    // Quoted message (if this is a reply).
+
+    if (message.reply_to !== null && message.reply_to !== undefined) {
+
+        const original = messagesById.get(message.reply_to);
+
+        const quote = document.createElement("div");
+
+        quote.className = "quote";
+
+        const quoteSender = document.createElement("div");
+
+        quoteSender.className = "quote-sender";
+
+        quoteSender.textContent = original
+            ? (original.sender === currentUser.name ? "You" : original.sender)
+            : "";
+
+        const quoteText = document.createElement("div");
+
+        quoteText.className = "quote-text";
+
+        quoteText.textContent = original
+            ? original.content.slice(0, 120)
+            : "Original message unavailable";
+
+        quote.append(quoteSender, quoteText);
+
+        if (original) {
+
+            quote.classList.add("clickable");
+
+            quote.addEventListener("click", () => jumpToMessage(message.reply_to));
+
+        }
+
+        messageElement.append(quote);
+
+    }
 
     const content = document.createElement("div");
 
@@ -435,13 +654,35 @@ function addMessage(message) {
 
     content.textContent = message.content;
 
+    // Footer: time + read ticks (only on your own messages).
+
     const timestamp = document.createElement("div");
 
     timestamp.className = "timestamp";
 
-    timestamp.textContent = formatTime(message.created_at);
+    const timeText = document.createElement("span");
 
-    messageElement.append(sender, content, timestamp);
+    timeText.textContent = formatTime(message.created_at);
+
+    timestamp.append(timeText);
+
+    let ticks = null;
+
+    if (isMine) {
+
+        ticks = document.createElement("span");
+
+        ticks.className = "ticks";
+
+        setTicks(ticks, message.read_at);
+
+        timestamp.append(ticks);
+
+    }
+
+    messageElement.append(content, timestamp);
+
+    messageEls.set(message.id, { el: messageElement, ticks });
 
     messagesBox.appendChild(messageElement);
 
@@ -469,6 +710,10 @@ async function loadMessages() {
     messagesBox.innerHTML = "";
 
     renderedMessageIds.clear();
+
+    messagesById.clear();
+
+    messageEls.clear();
 
     const { data, error } = await fetchRecentMessages();
 
@@ -519,7 +764,17 @@ async function syncMessages() {
 
     }
 
-    (data || []).forEach(addMessage);
+    (data || []).forEach(m => {
+
+        // Already shown: just refresh its read status.
+
+        if (renderedMessageIds.has(m.id)) applyReceipt(m);
+
+        else addMessage(m);
+
+    });
+
+    markRead();
 
 }
 
@@ -579,7 +834,27 @@ function subscribeToMessages() {
 
                     notifyIncoming(payload.new);
 
+                    if (payload.new.sender !== currentUser.name) markRead();
+
                 }
+
+            }
+        )
+
+        .on(
+            "postgres_changes",
+
+            {
+                event: "UPDATE",
+                schema: "public",
+                table: "messages"
+            },
+
+            (payload) => {
+
+                if (!currentUser) return;
+
+                applyReceipt(payload.new);
 
             }
         )
@@ -644,6 +919,8 @@ async function startChat(user) {
     subscribeToMessages();
 
     await loadMessages();
+
+    markRead();
 
 }
 
@@ -755,20 +1032,32 @@ messageForm.addEventListener("submit", async (event) => {
 
     messageInput.focus({ preventScroll: true });
 
+    const replyTo = replyingTo;
+
+    const row = {
+        sender: currentUser.name,
+        content: content
+    };
+
+    // Only sent when replying, so normal messages work even before the SQL update.
+
+    if (replyTo) row.reply_to = replyTo.id;
+
+    cancelReply();
+
     try {
 
         const { error } = await client
 
             .from("messages")
 
-            .insert({
-                sender: currentUser.name,
-                content: content
-            });
+            .insert(row);
 
         if (error) {
 
             console.error("Sending error:", error);
+
+            if (replyTo && !replyingTo) setReply(replyTo, false);
 
             // Restore the text so nothing is lost.
 
@@ -810,6 +1099,12 @@ document.getElementById("logoutButton")
         currentUser = null;
 
         renderedMessageIds.clear();
+
+        messagesById.clear();
+
+        messageEls.clear();
+
+        cancelReply();
 
         if (oldChannel) {
 
