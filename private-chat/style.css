@@ -495,10 +495,145 @@ input:-webkit-autofill {
 }
 
 .timestamp {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
     font-size: 10px;
     margin-top: 7px;
-    opacity: 0.65;
-    text-align: right;
+    opacity: 0.8;
+}
+
+.ticks {
+    font-size: 11px;
+    letter-spacing: -2px;
+    opacity: 0.75;
+}
+
+.ticks.read {
+    color: #8dffcf;
+    opacity: 1;
+}
+
+/* Header row of a bubble: sender + reply button */
+
+.message-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.message-head .sender {
+    margin-bottom: 6px;
+}
+
+.reply-button {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+    line-height: 1;
+    padding: 4px 6px;
+    margin: -4px -6px 2px 0;
+    border-radius: 6px;
+    opacity: 0.55;
+    cursor: pointer;
+}
+
+.reply-button:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+/* Quoted message inside a bubble */
+
+.quote {
+    margin-bottom: 8px;
+    padding: 6px 10px;
+    border-left: 3px solid var(--focus);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.22);
+    font-size: 12px;
+}
+
+.quote.clickable {
+    cursor: pointer;
+}
+
+.quote-sender {
+    font-weight: 700;
+    margin-bottom: 2px;
+    color: var(--focus);
+}
+
+.message.mine .quote-sender {
+    color: #ffffff;
+}
+
+.quote-text {
+    opacity: 0.85;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.message.flash {
+    animation: messageFlash 1.2s ease;
+}
+
+@keyframes messageFlash {
+    0%, 60% { box-shadow: 0 0 0 3px var(--focus), 0 0 22px var(--glow); }
+    100%    { box-shadow: none; }
+}
+
+/* "Replying to" bar above the input */
+
+.reply-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 12px 20px 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--focus);
+    border-radius: 8px;
+    background: var(--surface-secondary);
+    font-size: 12px;
+}
+
+.reply-bar-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.reply-bar-text strong {
+    color: var(--focus);
+}
+
+.reply-bar-text span {
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.reply-cancel {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.reply-cancel:hover {
+    background: var(--hover);
 }
 
 /* =====================================
@@ -778,6 +913,10 @@ body[data-theme="venus"] .orb-moon {
     .message-form {
         padding: 12px;
         gap: 7px;
+    }
+
+    .reply-bar {
+        margin: 10px 12px 0;
     }
 
     .message-form input {
