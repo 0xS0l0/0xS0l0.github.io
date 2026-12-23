@@ -202,7 +202,7 @@ function formatTime(date) {
 
 
 /* =====================================
-   8. NOTIFICATIONS + VIBRATION
+   8. NOTIFICATIONS + VIBRATION + SOUND
 ===================================== */
 
 async function registerServiceWorker() {
@@ -279,15 +279,108 @@ notifyButton.addEventListener("click", () => {
 
 });
 
+
+/* ---------- Beep sound (Web Audio API) ---------- */
+
+let audioCtx = null;
+
+// Browsers only allow sound after a user gesture,
+// so the first tap or keypress unlocks audio.
+
+function unlockAudio() {
+
+    try {
+
+        if (!audioCtx) {
+
+            audioCtx = new (
+                window.AudioContext || window.webkitAudioContext
+            )();
+
+        }
+
+        if (audioCtx.state === "suspended") {
+
+            audioCtx.resume();
+
+        }
+
+    } catch (error) {
+
+        console.error("Audio unlock error:", error);
+
+    }
+
+}
+
+["click", "touchstart", "keydown"].forEach(eventName => {
+
+    document.addEventListener(eventName, unlockAudio, { passive: true });
+
+});
+
+function playBeep() {
+
+    if (!audioCtx || audioCtx.state !== "running") return;
+
+    try {
+
+        const t = audioCtx.currentTime;
+
+        const oscillator = audioCtx.createOscillator();
+
+        const gain = audioCtx.createGain();
+
+        oscillator.type = "sine";
+
+        // Two-tone "ding-dong".
+
+        oscillator.frequency.setValueAtTime(880, t);
+
+        oscillator.frequency.setValueAtTime(1175, t + 0.12);
+
+        gain.gain.setValueAtTime(0.0001, t);
+
+        gain.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+
+        oscillator.connect(gain).connect(audioCtx.destination);
+
+        oscillator.start(t);
+
+        oscillator.stop(t + 0.4);
+
+    } catch (error) {
+
+        console.error("Beep error:", error);
+
+    }
+
+}
+
+
+/* ---------- Incoming message alert ---------- */
+
 function notifyIncoming(message) {
 
     // Never notify for your own messages.
 
     if (!currentUser || message.sender === currentUser.name) return;
 
-    // Only show a system notification when the app is in the background.
+    // Only alert when the app is in the background.
 
     if (!document.hidden) return;
+
+    // Sound + vibration work even if notifications are blocked.
+
+    playBeep();
+
+    if (navigator.vibrate) {
+
+        navigator.vibrate([200, 100, 200]);
+
+    }
 
     if (
         !("Notification" in window) ||
@@ -299,7 +392,9 @@ function notifyIncoming(message) {
     const options = {
         body: message.content.slice(0, 120),
         tag: "galaxy-message",
-        renotify: true
+        renotify: true,
+        vibrate: [200, 100, 200],
+        silent: false
     };
 
     if (swRegistration) {
