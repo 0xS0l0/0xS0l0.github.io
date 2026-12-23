@@ -2,10 +2,20 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <meta name="theme-color" content="#090b20" id="themeColorMeta">
-    <meta name="description" content="A private Moon & Venus chat for two people.">
+    <meta name="description" content="A private Moon &amp; Venus chat for two people.">
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- INSTALLABLE APP (PWA) -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Galaxy">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
     <title>Private Galaxy Chat</title>
 
@@ -125,7 +135,7 @@
 
         <!-- MESSAGE AREA -->
 
-        <main class="messages" id="messages">
+        <main class="messages" id="messages" role="log" aria-live="polite">
 
             <div class="welcome-message">
                 <div class="welcome-icon">✨</div>
@@ -146,26 +156,26 @@
                 aria-label="Emoji picker"
             >
 
-                <button type="button">😀</button>
-                <button type="button">😂</button>
-                <button type="button">🥰</button>
-                <button type="button">😍</button>
-                <button type="button">😘</button>
-                <button type="button">❤️</button>
-                <button type="button">💜</button>
-                <button type="button">💙</button>
-                <button type="button">✨</button>
-                <button type="button">🌙</button>
-                <button type="button">🌌</button>
-                <button type="button">⭐</button>
-                <button type="button">🌠</button>
-                <button type="button">🚀</button>
-                <button type="button">🔥</button>
-                <button type="button">😊</button>
-                <button type="button">🤗</button>
-                <button type="button">👍</button>
-                <button type="button">🥳</button>
-                <button type="button">🫶</button>
+                <button type="button" aria-label="grinning face">😀</button>
+                <button type="button" aria-label="laughing face">😂</button>
+                <button type="button" aria-label="smiling face with hearts">🥰</button>
+                <button type="button" aria-label="heart eyes">😍</button>
+                <button type="button" aria-label="kiss">😘</button>
+                <button type="button" aria-label="red heart">❤️</button>
+                <button type="button" aria-label="purple heart">💜</button>
+                <button type="button" aria-label="blue heart">💙</button>
+                <button type="button" aria-label="sparkles">✨</button>
+                <button type="button" aria-label="crescent moon">🌙</button>
+                <button type="button" aria-label="milky way">🌌</button>
+                <button type="button" aria-label="star">⭐</button>
+                <button type="button" aria-label="shooting star">🌠</button>
+                <button type="button" aria-label="rocket">🚀</button>
+                <button type="button" aria-label="fire">🔥</button>
+                <button type="button" aria-label="smiling face">😊</button>
+                <button type="button" aria-label="hugging face">🤗</button>
+                <button type="button" aria-label="thumbs up">👍</button>
+                <button type="button" aria-label="party face">🥳</button>
+                <button type="button" aria-label="heart hands">🫶</button>
 
             </div>
 
