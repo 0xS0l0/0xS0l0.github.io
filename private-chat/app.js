@@ -12,10 +12,7 @@ const SUPABASE_URL = "https://yowyebajissowgofwrtw.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_1x1XNVf_TMSyYKBUTbRd3w_Vd8vPObE";
 
-const client = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 
 /* =====================================
@@ -31,6 +28,7 @@ let currentUser = null;
 let chatChannel = null;
 let isSending = false;
 let swRegistration = null;
+let hasSubscribedBefore = false;
 
 const renderedMessageIds = new Set();
 
@@ -67,19 +65,13 @@ const emojiPicker = document.getElementById("emojiPicker");
 ===================================== */
 
 function showLogin() {
-
     loginPage.classList.remove("hidden");
-
     chatPage.classList.add("hidden");
-
 }
 
 function showChat() {
-
     loginPage.classList.add("hidden");
-
     chatPage.classList.remove("hidden");
-
 }
 
 
@@ -100,8 +92,7 @@ function applyTheme(theme) {
 
     // Button shows the theme you will switch TO.
 
-    themeButton.textContent =
-        theme === "moon" ? "♀️" : "🌙";
+    themeButton.textContent = theme === "moon" ? "♀️" : "🌙";
 
     themeButton.setAttribute(
         "aria-label",
@@ -122,9 +113,7 @@ applyTheme(savedTheme === "venus" ? "venus" : "moon");
 
 themeButton.addEventListener("click", () => {
 
-    applyTheme(
-        document.body.dataset.theme === "moon" ? "venus" : "moon"
-    );
+    applyTheme(document.body.dataset.theme === "moon" ? "venus" : "moon");
 
 });
 
@@ -153,12 +142,7 @@ emojiPicker.querySelectorAll("button").forEach(button => {
 
         const end = messageInput.selectionEnd;
 
-        messageInput.setRangeText(
-            emoji,
-            start,
-            end,
-            "end"
-        );
+        messageInput.setRangeText(emoji, start, end, "end");
 
         messageInput.focus();
 
@@ -191,11 +175,8 @@ document.addEventListener("click", event => {
 function formatTime(date) {
 
     return new Date(date).toLocaleString([], {
-
         dateStyle: "medium",
-
         timeStyle: "short"
-
     });
 
 }
@@ -235,9 +216,7 @@ function updateNotifyButton() {
 
     notifyButton.textContent = granted ? "🔔" : "🔕";
 
-    notifyButton.title = granted
-        ? "Notifications on"
-        : "Enable notifications";
+    notifyButton.title = granted ? "Notifications on" : "Enable notifications";
 
 }
 
@@ -267,9 +246,7 @@ notifyButton.addEventListener("click", () => {
 
     if (Notification.permission === "denied") {
 
-        alert(
-            "Notifications are blocked. Enable them in your browser's site settings."
-        );
+        alert("Notifications are blocked. Enable them in your browser's site settings.");
 
         return;
 
@@ -293,9 +270,7 @@ function unlockAudio() {
 
         if (!audioCtx) {
 
-            audioCtx = new (
-                window.AudioContext || window.webkitAudioContext
-            )();
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
         }
 
@@ -394,7 +369,9 @@ function notifyIncoming(message) {
         tag: "galaxy-message",
         renotify: true,
         vibrate: [200, 100, 200],
-        silent: false
+        silent: false,
+        icon: "icon-192.png",
+        badge: "badge-72.png"
     };
 
     if (swRegistration) {
@@ -420,6 +397,10 @@ updateNotifyButton();
 
 function addMessage(message) {
 
+    // Logged out while a load was still running.
+
+    if (!currentUser) return;
+
     // Prevent duplicate messages.
 
     if (renderedMessageIds.has(message.id)) {
@@ -428,21 +409,17 @@ function addMessage(message) {
 
     renderedMessageIds.add(message.id);
 
-    const welcome = messagesBox.querySelector(
-        ".welcome-message"
-    );
+    const welcome = messagesBox.querySelector(".welcome-message");
 
     if (welcome) {
         welcome.remove();
     }
 
-    const isMine =
-        message.sender === currentUser.name;
+    const isMine = message.sender === currentUser.name;
 
     const messageElement = document.createElement("div");
 
-    messageElement.className =
-        `message ${isMine ? "mine" : "theirs"}`;
+    messageElement.className = `message ${isMine ? "mine" : "theirs"}`;
 
     const sender = document.createElement("div");
 
@@ -464,11 +441,7 @@ function addMessage(message) {
 
     timestamp.textContent = formatTime(message.created_at);
 
-    messageElement.append(
-        sender,
-        content,
-        timestamp
-    );
+    messageElement.append(sender, content, timestamp);
 
     messagesBox.appendChild(messageElement);
 
@@ -478,8 +451,18 @@ function addMessage(message) {
 
 
 /* =====================================
-   10. LOAD MESSAGE HISTORY
+   10. LOAD + SYNC MESSAGE HISTORY
 ===================================== */
+
+async function fetchRecentMessages() {
+
+    return client
+        .from("messages")
+        .select("*")
+        .order("created_at", { ascending: true })
+        .limit(500);
+
+}
 
 async function loadMessages() {
 
@@ -487,24 +470,13 @@ async function loadMessages() {
 
     renderedMessageIds.clear();
 
-    const { data, error } = await client
-
-        .from("messages")
-
-        .select("*")
-
-        .order("created_at", {
-            ascending: true
-        })
-
-        .limit(500);
+    const { data, error } = await fetchRecentMessages();
 
     if (error) {
 
         console.error("Message loading error:", error);
 
-        messagesBox.textContent =
-            "Unable to load messages. Please refresh.";
+        messagesBox.textContent = "Unable to load messages. Please refresh.";
 
         return false;
 
@@ -530,6 +502,41 @@ async function loadMessages() {
 
 }
 
+// Fetches again WITHOUT clearing the screen; addMessage skips
+// anything already shown, so only missed messages are added.
+
+async function syncMessages() {
+
+    if (!currentUser) return;
+
+    const { data, error } = await fetchRecentMessages();
+
+    if (error) {
+
+        console.error("Sync error:", error);
+
+        return;
+
+    }
+
+    (data || []).forEach(addMessage);
+
+}
+
+// Catch up after the app was in the background or offline.
+
+document.addEventListener("visibilitychange", () => {
+
+    if (!document.hidden && currentUser) syncMessages();
+
+});
+
+window.addEventListener("online", () => {
+
+    if (currentUser) syncMessages();
+
+});
+
 
 /* =====================================
    11. REAL-TIME MESSAGING
@@ -544,6 +551,8 @@ function subscribeToMessages() {
         chatChannel = null;
 
     }
+
+    hasSubscribedBefore = false;
 
     chatChannel = client
 
@@ -579,11 +588,19 @@ function subscribeToMessages() {
 
             console.log("Realtime status:", status);
 
+            if (status === "SUBSCRIBED") {
+
+                // Re-connected after a drop: fetch what was missed.
+
+                if (hasSubscribedBefore) syncMessages();
+
+                hasSubscribedBefore = true;
+
+            }
+
             if (status === "CHANNEL_ERROR") {
 
-                console.error(
-                    "Realtime connection failed."
-                );
+                console.error("Realtime connection failed.");
 
             }
 
@@ -613,22 +630,20 @@ async function startChat(user) {
     }
 
     currentUser = {
-
         email: email,
-
         name: participants[email]
-
     };
 
     showChat();
 
     updateNotifyButton();
 
-    await loadMessages();
-
-    if (!currentUser) return;
+    // Subscribe first, then load history, so nothing sent in
+    // between is lost (duplicates are ignored by message id).
 
     subscribeToMessages();
+
+    await loadMessages();
 
 }
 
@@ -651,24 +666,22 @@ loginForm.addEventListener("submit", async (event) => {
 
     loginError.textContent = "";
 
-    // Ask for notification permission during the tap (browsers require a gesture).
+    // Unlock sound and ask for notification permission during the tap.
+
+    unlockAudio();
 
     requestNotificationPermission();
 
     try {
 
         const { data, error } = await client.auth.signInWithPassword({
-
             email,
-
             password
-
         });
 
         if (error) {
 
-            loginError.textContent =
-                "Incorrect email or password.";
+            loginError.textContent = "Incorrect email or password.";
 
             return;
 
@@ -682,8 +695,7 @@ loginForm.addEventListener("submit", async (event) => {
 
         console.error(error);
 
-        loginError.textContent =
-            "Something went wrong. Please try again.";
+        loginError.textContent = "Something went wrong. Please try again.";
 
     } finally {
 
@@ -750,11 +762,8 @@ messageForm.addEventListener("submit", async (event) => {
             .from("messages")
 
             .insert({
-
                 sender: currentUser.name,
-
                 content: content
-
             });
 
         if (error) {
@@ -765,9 +774,7 @@ messageForm.addEventListener("submit", async (event) => {
 
             if (!messageInput.value) messageInput.value = content;
 
-            alert(
-                "Message could not be sent. Please try again."
-            );
+            alert("Message could not be sent. Please try again.");
 
         }
 
