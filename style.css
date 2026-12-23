@@ -1,0 +1,17 @@
+.chat-body {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+    background:
+        linear-gradient(rgba(10, 7, 3, 0.25), rgba(10, 7, 3, 0.25)),
+        url("assets/chat-wallpaper.jpeg?v=2") 70% center / cover no-repeat #120c05;
+}
+
+/* Wide screens: show the whole picture instead of cropping it */
+@media (min-aspect-ratio: 3/4) {
+    .chat-body {
+        background-size: auto, contain;
+        background-position: center;
+    }
+}
